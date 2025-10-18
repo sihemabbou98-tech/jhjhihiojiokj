@@ -1,0 +1,118 @@
+﻿<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>توصيل الأرقام بخط اليد</title>
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #f0f6ff;
+    height: 100vh;
+    justify-content: center;
+    font-family: "Cairo", sans-serif;
+    user-select: none;
+  }
+  canvas {
+    border: 2px solid #bbb;
+    border-radius: 20px;
+    background: white;
+    touch-action: none;
+  }
+  #message {
+    margin-top: 10px;
+    font-size: 22px;
+    color: #0a7a25;
+    visibility: hidden;
+  }
+</style>
+</head>
+<body>
+
+<h2>🔢 أوصل الأرقام لتتعرف على الشكل!</h2>
+<canvas id="board" width="400" height="400"></canvas>
+<div id="message">🎉 أحسنت! هذا شكل <b>النجمة ⭐</b></div>
+
+<script>
+const canvas = document.getElementById("board");
+const ctx = canvas.getContext("2d");
+const message = document.getElementById("message");
+
+// نقاط تشكل شكل نجمة بسيطة بالأرقام
+const points = [
+  {x: 200, y: 60},
+  {x: 240, y: 160},
+  {x: 320, y: 160},
+  {x: 260, y: 210},
+  {x: 290, y: 300},
+  {x: 200, y: 250},
+  {x: 110, y: 300},
+  {x: 140, y: 210},
+  {x: 80, y: 160},
+  {x: 160, y: 160},
+  {x: 200, y: 60}
+];
+
+function drawDotsWithNumbers() {
+  ctx.font = "bold 18px Arial";
+  ctx.fillStyle = "blue";
+  points.forEach((p, i) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillText(i + 1, p.x - 6, p.y - 15); // رقم فوق كل نقطة
+  });
+}
+
+let painting = false;
+let drawnPoints = [];
+
+canvas.addEventListener("pointerdown", (e) => {
+  painting = true;
+  drawnPoints = [];
+});
+canvas.addEventListener("pointerup", () => {
+  painting = false;
+  checkCompletion();
+});
+canvas.addEventListener("pointermove", draw);
+
+function draw(e) {
+  if (!painting) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "red";
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  drawnPoints.push({x, y});
+}
+
+function checkCompletion() {
+  let hits = 0;
+  for (const p of points) {
+    for (const d of drawnPoints) {
+      const dist = Math.hypot(p.x - d.x, p.y - d.y);
+      if (dist < 18) { // لمس قريب من النقطة
+        hits++;
+        break;
+      }
+    }
+  }
+  if (hits >= points.length - 2) {
+    message.style.visibility = "visible";
+  }
+}
+
+// البداية
+drawDotsWithNumbers();
+</script>
+
+</body>
+</html>
